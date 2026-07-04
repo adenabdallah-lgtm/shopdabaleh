@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-warning">Accueil</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'shop:product_list' %}" class="text-warning">Boutique</a></li>
+      <li class="breadcrumb-item">
+        <a href="{{ product.category.get_absolute_url }}" class="text-warning">{{ product.category.name }}</a>
+      </li>
+      <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <!-- Product Main -->
+  <div class="row g-5 mb-5">
+    <!-- Images -->
+    <div class="col-lg-6">
+      <div class="product-detail-img-wrapper rounded-4 overflow-hidden shadow-sm bg-light position-relative">
+        {% if product.image %}
+          <img
+            src="{{ product.image.url }}"
+            alt="{{ product.name }}"
+            class="img-fluid w-100 product-detail-img"
+          />
+        {% else %}
+          <div class="d-flex align-items-center justify-content-center" style="min-height:400px;">
+            <i class="fas fa-image fa-5x text-muted"></i>
+          </div>
+        {% endif %}
+
+        {% if product.discount_percentage > 0 %}
+        <div class="position-absolute top-0 end-0 m-3">
+          <span class="badge bg-danger fs-6 px-3 py-2 rounded-pill shadow">
+            -{{ product.discount_percentage }}%
+          </span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="col-lg-6">
+      <div class="ps-lg-3">
+        <!-- Category -->
+        <a href="{{ product.category.get_absolute_url }}" class="badge bg-warning text-dark text-decoration-none mb-3 px-3 py-2">
+          <i class="fas {{ product.category.icon }} me-1"></i>{{ product.category.name }}
+        </a>
+
+        <!-- Name -->
+        <h1 class="display-6 fw-bold mb-3">{{ product.name }}</h1>
+
+        <!-- Badges -->
+        <div class="d-flex gap-2 flex-wrap mb-4">
+          {% if product.featured %}
+            <span class="badge bg-warning text-dark"><i class="fas fa-star me-1"></i>En vedette</span>
+          {% endif %}
+          {% if product.in_stock %}
+            <span class="badge bg-success"><i class="fas fa-check me-1"></i>En stock ({{ product.stock }})</span>
+          {% else %}
+            <span class="badge bg-danger"><i class="fas fa-times me-1"></i>Rupture de stock</span>
+          {% endif %}
+        </div>
+
+        <!-- Price -->
+        <div class="price-block mb-4 p-4 bg-light rounded-3">
+          {% if product.discount_price %}
+            <div class="d-flex align-items-center gap-3">
+              <span class="display-5 fw-bold text-danger">{{ product.discount_price }}€</span>
+              <div>
+                <span class="text-muted text-decoration-line-through fs-5">{{ product.price }}€</span>
+                <br>
+                <span class="badge bg-danger">Économie : {{ product.price|floatformat:2 }}€ → {{ product.discount_price|floatformat:2 }}€</span>
+              </div>
+            </div>
+          {% else %}
+            <span class="display-5 fw-bold text-dark">{{ product.price }}€</span>
+          {% endif %}
+          <p class="text-muted small mb-0 mt-1">
+            <i class="fas fa-truck me-1 text-success"></i>Livraison offerte dès 50€
+          </p>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-4">
+          <h5 class="fw-semibold mb-2">Description</h5>
+          <p class="text-muted lh-lg">{{ product.description }}</p>
+        </div>
+
+        <!-- Add to Cart -->
+        {% if product.in_stock %}
+        <div class="add-to-cart-section">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <label class="fw-semibold">Quantité :</label>
+            <div class="input-group quantity-selector" style="width:130px;">
+              <button class="btn btn-outline-secondary qty-btn" type="button" data-action="minus" id="qty-minus">
+                <i class="fas fa-minus"></i>
+              </button>
+              <input
+                type="number"
+                id="product-qty"
+                class="form-control text-center fw-bold"
+                value="1"
+                min="1"
+                max="{{ product.stock }}"
+              />
+              <button class="btn btn-outline-secondary qty-btn" type="button" data-action="plus" id="qty-plus">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="d-flex gap-3 flex-wrap">
+            <button
+              id="detail-add-to-cart"
+              class="btn btn-warning btn-lg px-5 fw-semibold flex-grow-1"
+              data-product-id="{{ product.id }}"
+              data-product-name="{{ product.name }}"
+            >
+              <i class="fas fa-cart-plus me-2"></i>Ajouter au panier
+            </button>
+            <a href="{% url 'cart:cart_detail' %}" class="btn btn-dark btn-lg px-4">
+              <i class="fas fa-shopping-cart me-2"></i>Mon panier
+            </a>
+          </div>
+        </div>
+        {% else %}
+        <div class="alert alert-warning d-flex align-items-center gap-3">
+          <i class="fas fa-exclamation-triangle fs-4"></i>
+          <div>
+            <strong>Produit temporairement indisponible.</strong><br>
+            <span class="small">Revenez prochainement ou explorez d'autres produits similaires.</span>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Trust Badges -->
+        <div class="mt-4 pt-4 border-top">
+          <div class="row g-2 text-center">
+            <div class="col-4">
+              <div class="p-2 bg-light rounded-2">
+                <i class="fas fa-lock text-success mb-1 d-block"></i>
+                <span class="small text-muted">Paiement sécurisé</span>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 bg-light rounded-2">
+                <i class="fas fa-truck text-success mb-1 d-block"></i>
+                <span class="small text-muted">Livraison rapide</span>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 bg-light rounded-2">
+                <i class="fas fa-undo text-success mb-1 d-block"></i>
+                <span class="small text-muted">Retour 30j</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Products -->
+  {% if related_products %}
+  <section>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3 class="fw-bold mb-0">Produits similaires</h3>
+      <a href="{{ product.category.get_absolute_url }}" class="btn btn-outline-secondary btn-sm">
+        Voir tout <i class="fas fa-arrow-right ms-1"></i>
+      </a>
+    </div>
+    <div class="row g-4">
+      {% for related in related_products %}
+      <div class="col-xl-3 col-lg-4 col-md-6">
+        {% include 'shop/partials/product_card.html' with product=related %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const qtyInput = document.getElementById('product-qty');
+  const maxQty = parseInt(qtyInput?.max || 99);
+
+  document.querySelectorAll('.qty-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      let val = parseInt(qtyInput.value) || 1;
+      if (this.dataset.action === 'plus') {
+        val = Math.min(val + 1, maxQty);
+      } else {
+        val = Math.max(val - 1, 1);
+      }
+      qtyInput.value = val;
+    });
+  });
+
+  const addBtn = document.getElementById('detail-add-to-cart');
+  if (addBtn) {
+    addBtn.addEventListener('click', function() {
+      const productId = this.dataset.productId;
+      const qty = parseInt(qtyInput.value) || 1;
+      addToCart(productId, qty);
+    });
+  }
+});
+</script>
+{% endblock %}

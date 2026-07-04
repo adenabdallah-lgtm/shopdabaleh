@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Paiement — Commande #{{ order.id }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header bg-dark text-white py-4">
+  <div class="container">
+    <h1 class="h3 fw-bold mb-0">
+      <i class="fas fa-credit-card text-warning me-2"></i>Paiement sécurisé
+    </h1>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- Progress Steps -->
+  <div class="checkout-steps mb-5">
+    <div class="row g-0 justify-content-center">
+      <div class="col-md-8">
+        <div class="d-flex align-items-center">
+          <div class="step text-center flex-fill">
+            <div class="step-icon bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:42px;height:42px;">
+              <i class="fas fa-check"></i>
+            </div>
+            <div class="step-label small fw-semibold text-success">Livraison</div>
+          </div>
+          <div class="step-line flex-grow-1 border-top border-2 border-warning mx-2 mb-5"></div>
+          <div class="step text-center flex-fill">
+            <div class="step-icon bg-warning text-dark rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:42px;height:42px;">
+              <i class="fas fa-credit-card"></i>
+            </div>
+            <div class="step-label small fw-semibold">Paiement</div>
+          </div>
+          <div class="step-line flex-grow-1 border-top border-2 border-secondary mx-2 mb-5"></div>
+          <div class="step text-center flex-fill">
+            <div class="step-icon bg-light text-muted rounded-circle d-inline-flex align-items-center justify-content-center mb-2 border" style="width:42px;height:42px;">
+              <i class="fas fa-check"></i>
+            </div>
+            <div class="step-label small text-muted">Confirmation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-7">
+
+      <!-- Credit Card Preview -->
+      <div class="credit-card-preview mb-4">
+        <div class="card-3d p-4 rounded-4 text-white mb-4" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height:180px; position:relative; overflow:hidden;">
+          <div class="position-absolute top-0 end-0 opacity-10" style="font-size:200px; transform:translate(30%,-30%);">
+            <i class="fas fa-circle"></i>
+          </div>
+          <div class="d-flex justify-content-between align-items-start mb-4">
+            <i class="fas fa-wifi text-white opacity-75 fs-4 rotate-90"></i>
+            <i class="fab fa-cc-visa fs-2"></i>
+          </div>
+          <div class="mb-3">
+            <div class="font-monospace fs-5 tracking-widest" id="preview-number">•••• •••• •••• ••••</div>
+          </div>
+          <div class="d-flex justify-content-between align-items-end">
+            <div>
+              <div class="text-white text-opacity-60 small">Nom du titulaire</div>
+              <div class="fw-semibold text-uppercase" id="preview-name">VOTRE NOM</div>
+            </div>
+            <div class="text-end">
+              <div class="text-white text-opacity-60 small">Expire</div>
+              <div class="fw-semibold" id="preview-expiry">MM/AA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Form -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">
+              <i class="fas fa-lock text-success me-2"></i>Informations de paiement
+            </h5>
+            <div class="d-flex gap-2">
+              <i class="fab fa-cc-visa fs-4 text-muted"></i>
+              <i class="fab fa-cc-mastercard fs-4 text-muted"></i>
+              <i class="fab fa-cc-amex fs-4 text-muted"></i>
+            </div>
+          </div>
+          <div class="alert alert-info mt-3 mb-0 small py-2">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Mode simulation :</strong> Utilisez n'importe quel numéro valide (ex: 4242 4242 4242 4242)
+          </div>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" novalidate id="payment-form">
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">{{ form.card_number.label }}</label>
+              {{ form.card_number }}
+              {% if form.card_number.errors %}
+                <div class="text-danger small mt-1">{{ form.card_number.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">{{ form.card_name.label }}</label>
+              {{ form.card_name }}
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-7">
+                <label class="form-label fw-semibold small">{{ form.expiry.label }}</label>
+                {{ form.expiry }}
+                {% if form.expiry.errors %}
+                  <div class="text-danger small mt-1">{{ form.expiry.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-5">
+                <label class="form-label fw-semibold small">
+                  {{ form.cvv.label }}
+                  <i class="fas fa-question-circle text-muted" title="3 chiffres au dos de la carte"></i>
+                </label>
+                {{ form.cvv }}
+                {% if form.cvv.errors %}
+                  <div class="text-danger small mt-1">{{ form.cvv.errors.0 }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center border-top pt-4">
+              <div>
+                <strong class="fs-5">Total :</strong>
+                <span class="fs-4 fw-bold text-dark ms-2">{{ order.get_total_cost|floatformat:2 }}€</span>
+              </div>
+              <button type="submit" class="btn btn-success btn-lg px-5 fw-bold" id="pay-btn">
+                <i class="fas fa-lock me-2"></i>Payer maintenant
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="text-center mt-3">
+        <small class="text-muted">
+          <i class="fas fa-shield-alt text-success me-1"></i>
+          Vos informations sont protégées par un chiffrement SSL 256 bits.
+        </small>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const cardNumInput = document.querySelector('input[name="card_number"]');
+  const cardNameInput = document.querySelector('input[name="card_name"]');
+  const expiryInput = document.querySelector('input[name="expiry"]');
+
+  const previewNum = document.getElementById('preview-number');
+  const previewName = document.getElementById('preview-name');
+  const previewExpiry = document.getElementById('preview-expiry');
+
+  if (cardNumInput) {
+    cardNumInput.addEventListener('input', function() {
+      let val = this.value.replace(/\D/g, '').substring(0, 16);
+      this.value = val.match(/.{1,4}/g)?.join(' ') || val;
+      const display = val.padEnd(16, '•');
+      previewNum.textContent = display.match(/.{1,4}/g).join(' ');
+    });
+  }
+
+  if (cardNameInput) {
+    cardNameInput.addEventListener('input', function() {
+      previewName.textContent = this.value.toUpperCase() || 'VOTRE NOM';
+    });
+  }
+
+  if (expiryInput) {
+    expiryInput.addEventListener('input', function() {
+      let val = this.value.replace(/\D/g, '');
+      if (val.length >= 2) val = val.substring(0,2) + '/' + val.substring(2,4);
+      this.value = val;
+      previewExpiry.textContent = this.value || 'MM/AA';
+    });
+  }
+
+  // Payment animation
+  document.getElementById('payment-form').addEventListener('submit', function() {
+    const btn = document.getElementById('pay-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Traitement en cours...';
+  });
+});
+</script>
+{% endblock %}

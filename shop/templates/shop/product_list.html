@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+  {% if category %}{{ category.name }}{% elif query %}Recherche : "{{ query }}"{% else %}Tous les produits{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header bg-dark text-white py-4">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col">
+        {% if category %}
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+              <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-warning">Accueil</a></li>
+              <li class="breadcrumb-item"><a href="{% url 'shop:product_list' %}" class="text-warning">Boutique</a></li>
+              <li class="breadcrumb-item active text-light">{{ category.name }}</li>
+            </ol>
+          </nav>
+          <h1 class="h3 fw-bold mb-0">{{ category.name }}</h1>
+        {% elif query %}
+          <h1 class="h3 fw-bold mb-0">
+            <i class="fas fa-search me-2 text-warning"></i>
+            Résultats pour « {{ query }} »
+          </h1>
+        {% else %}
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+              <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-warning">Accueil</a></li>
+              <li class="breadcrumb-item active text-light">Boutique</li>
+            </ol>
+          </nav>
+          <h1 class="h3 fw-bold mb-0">Tous les produits</h1>
+        {% endif %}
+      </div>
+      <div class="col-auto">
+        <span class="badge bg-warning text-dark fs-6 px-3 py-2">{{ total_count }} produit{{ total_count|pluralize }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+
+    <!-- ====== SIDEBAR ====== -->
+    <aside class="col-lg-3">
+      <!-- Search -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+          <h6 class="fw-bold mb-3"><i class="fas fa-search text-warning me-2"></i>Recherche</h6>
+          <form action="{% url 'shop:product_list' %}" method="get" id="search-form">
+            <div class="input-group">
+              <input
+                type="search"
+                name="q"
+                class="form-control border-end-0"
+                placeholder="Nom, description..."
+                value="{{ query }}"
+                id="search-input"
+              />
+              <button class="btn btn-warning" type="submit">
+                <i class="fas fa-search"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+          <h6 class="fw-bold mb-3"><i class="fas fa-list text-warning me-2"></i>Catégories</h6>
+          <ul class="list-unstyled mb-0">
+            <li class="mb-1">
+              <a
+                href="{% url 'shop:product_list' %}"
+                class="d-flex justify-content-between align-items-center text-decoration-none py-1 px-2 rounded category-link {% if not category %}active{% endif %}"
+              >
+                <span><i class="fas fa-th-large me-2 text-muted small"></i>Tous les produits</span>
+              </a>
+            </li>
+            {% for cat in categories %}
+            <li class="mb-1">
+              <a
+                href="{{ cat.get_absolute_url }}"
+                class="d-flex justify-content-between align-items-center text-decoration-none py-1 px-2 rounded category-link {% if category.slug == cat.slug %}active{% endif %}"
+              >
+                <span><i class="fas {{ cat.icon }} me-2 text-muted small"></i>{{ cat.name }}</span>
+                <span class="badge bg-light text-muted small">{{ cat.products.count }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Sort -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-3">
+          <h6 class="fw-bold mb-3"><i class="fas fa-sort text-warning me-2"></i>Trier par</h6>
+          <div class="d-flex flex-column gap-1">
+            {% for value, label in sort_options %}
+            {% endfor %}
+            <a href="?{% if query %}q={{ query }}&{% endif %}{% if category %}{% endif %}sort=newest{% if category %}{% endif %}"
+               class="btn btn-sm {% if sort == 'newest' or not sort %}btn-warning{% else %}btn-outline-secondary{% endif %} text-start">
+              <i class="fas fa-calendar me-2"></i>Plus récents
+            </a>
+            <a href="?{% if query %}q={{ query }}&{% endif %}sort=price_asc"
+               class="btn btn-sm {% if sort == 'price_asc' %}btn-warning{% else %}btn-outline-secondary{% endif %} text-start">
+              <i class="fas fa-sort-amount-up me-2"></i>Prix croissant
+            </a>
+            <a href="?{% if query %}q={{ query }}&{% endif %}sort=price_desc"
+               class="btn btn-sm {% if sort == 'price_desc' %}btn-warning{% else %}btn-outline-secondary{% endif %} text-start">
+              <i class="fas fa-sort-amount-down me-2"></i>Prix décroissant
+            </a>
+            <a href="?{% if query %}q={{ query }}&{% endif %}sort=name"
+               class="btn btn-sm {% if sort == 'name' %}btn-warning{% else %}btn-outline-secondary{% endif %} text-start">
+              <i class="fas fa-font me-2"></i>Alphabétique
+            </a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ====== PRODUCTS GRID ====== -->
+    <div class="col-lg-9">
+      {% if products %}
+        <div class="row g-4" id="products-grid">
+          {% for product in products %}
+          <div class="col-xl-4 col-md-6 col-sm-6">
+            {% include 'shop/partials/product_card.html' with product=product %}
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-5">
+          <i class="fas fa-search fs-1 text-muted mb-4 d-block"></i>
+          <h4 class="text-muted mb-2">Aucun produit trouvé</h4>
+          {% if query %}
+            <p class="text-muted mb-4">Aucun résultat pour « <strong>{{ query }}</strong> »</p>
+          {% else %}
+            <p class="text-muted mb-4">Cette catégorie ne contient pas encore de produits.</p>
+          {% endif %}
+          <a href="{% url 'shop:product_list' %}" class="btn btn-warning px-4">
+            <i class="fas fa-arrow-left me-2"></i>Retour au catalogue
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
